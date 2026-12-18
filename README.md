@@ -9,7 +9,21 @@ Seeded debt in sample-service/ is disclosed controlled test fixtures. SonarQube 
 Tirion (main builder, exclusive patch generator), Omega by Future AGI (agent runtime), SonarQube Cloud, Ollama local models, Claude (secondary auditor only).
 
 ## Run it
-Node 22.18 or newer. Ollama with qwen3:8b pulled. Then: npm test, and npm start. No private accounts and no paid API are required.
+Use Node 22.18 or newer. From the repository root:
+
+```sh
+npm test
+node src/nightcrew.js run --run-dir runs/drill
+node src/nightcrew.js soak --run-dir runs/soak --minutes 90
+```
+
+The runner records a simulated PR action and evaluates merge policy. It never merges anything. Each command writes `report.md` in its run directory (default `runs/default`). Use a separate directory for each drill or soak.
+
+A soak checks policy every 60 seconds and runs `npm test` on the first heartbeat and every tenth heartbeat. Use `--heartbeat-seconds` and `--test-every` to change those intervals. `--seconds` overrides `--minutes` (default 90). Both commands accept `--skip-tests`.
 
 ## Pull the plug
-State is checkpointed under runs/. Stop the process mid-job and restart it; it resumes without repeating completed steps.
+State is checkpointed in the run directory: `state.json` tracks progress, `ledger.jsonl` is a hash-chained event log, and `external-actions.jsonl` records actions by idempotency key.
+
+For a live drill, add `--step-delay-ms 5000` to the `run` command, kill it mid-run, then rerun the same command. Completed steps are skipped. External actions are reconciled by idempotency key and never repeated, even if the process stopped between the action and its checkpoint. An interrupted soak resumes its heartbeat count in the same directory.
+
+Invalid agent output parks the run and preserves the raw output. Out-of-scope paths are refused before any external action. Unsafe merges are refused and the decision is recorded in the morning report.
