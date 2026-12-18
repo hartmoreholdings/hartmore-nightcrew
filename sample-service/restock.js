@@ -1,9 +1,7 @@
-// CONTROLLED FIXTURE: sort without comparator (disclosed seeded debt for SonarQube repair cycle).
 export function restockOrder(quantities) {
-  return [...quantities].sort();
+  return [...quantities].sort((a, b) => a - b);
 }
 
-// CONTROLLED FIXTURE: identical-expression NaN check (disclosed seeded debt for SonarQube repair cycle).
 export function stockLabel(qty) {
-  return qty === qty ? 'counted' : 'unknown';
+  return Number.isNaN(qty) ? 'unknown' : 'counted';
 }
