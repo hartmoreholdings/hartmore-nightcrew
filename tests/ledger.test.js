@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import {
   appendLedger, readLedger, verifyLedger, writeCheckpoint, readCheckpoint,
@@ -10,10 +9,21 @@ import {
 } from '../src/ledger.js';
 
 function tempPath(t, name) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nightcrew-'));
+  const runs = path.join(process.cwd(), 'runs');
+  fs.mkdirSync(runs, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(runs, 'test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   return path.join(dir, 'nested', name);
 }
+
+test('appendLedger refuses traversal outside runs', () => {
+  assert.throws(() => appendLedger('runs/../outside/ledger.jsonl', 'step', {}), /outside runs/);
+});
+
+test('writeCheckpoint refuses a sibling directory with the runs prefix', () => {
+  const file = path.resolve('runs-other', 'state.json');
+  assert.throws(() => writeCheckpoint(file, {}), /outside runs/);
+});
 
 test('ledger chains three entries with sequential numbers and SHA-256 hashes', (t) => {
   const file = tempPath(t, 'ledger.jsonl');

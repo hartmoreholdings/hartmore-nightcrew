@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { readCheckpoint, readLedger, verifyLedger, writeCheckpoint } from '../src/ledger.js';
 
@@ -10,7 +9,9 @@ const root = path.resolve(import.meta.dirname, '..');
 const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('NIGHTCREW_')));
 
 function drill(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nightcrew-'));
+  const runs = path.join(root, 'runs');
+  fs.mkdirSync(runs, { recursive: true });
+  const dir = fs.mkdtempSync(path.join(runs, 'test-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const ledger = path.join(dir, 'ledger.jsonl');
   const checkpoint = path.join(dir, 'state.json');
@@ -31,9 +32,21 @@ function drill(t) {
   };
 }
 
+for (const dir of ['../outside', '/tmp/evil']) {
+  test(`refuses --run-dir ${dir} without echoing it`, () => {
+    const result = spawnSync(process.execPath, [
+      'src/nightcrew.js', 'run', '--run-dir', dir, '--skip-tests',
+    ], { cwd: root, env: baseEnv, encoding: 'utf8', timeout: 15000 });
+    assert.ifError(result.error);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.equal(result.stderr.trim(), 'Run directory refused: must be inside runs.');
+  });
+}
+
 test('run checkpoints every step, records one PR action and reports the verified ledger', (t) => {
   const d = drill(t);
-  d.run();
+  assert.equal(d.run().trim(), 'Run completed. Report written.');
   const state = d.state();
   assert.equal(state.status, 'completed');
   assert.equal(state.runId, path.basename(d.dir));
@@ -54,7 +67,7 @@ test('run checkpoints every step, records one PR action and reports the verified
 test('rerunning a completed run skips all work', (t) => {
   const d = drill(t);
   d.run();
-  assert.match(d.run(), /run_resumed_already_complete/);
+  assert.equal(d.run().trim(), 'run_resumed_already_complete');
   assert.equal(d.actions().length, 1);
   assert.equal(d.events('step_completed').length, 6);
   assert.equal(d.events('run_resumed_already_complete').length, 1);
@@ -111,7 +124,8 @@ test('even an allowed merge is only evaluated', (t) => {
 
 test('short soak records policy heartbeats and verifies the completed ledger', (t) => {
   const d = drill(t);
-  d.run(0, {}, ['soak', '--seconds', '3', '--heartbeat-seconds', '1']);
+  const output = d.run(0, {}, ['soak', '--seconds', '3', '--heartbeat-seconds', '1']);
+  assert.equal(output.trim(), 'Soak completed. Report written.');
   const beats = d.events('heartbeat');
   assert.ok(beats.length >= 2);
   assert.ok(beats.every(entry => entry.data.policySelfCheck));

@@ -2,6 +2,15 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
+export function assertInsideRunsBase(filePath) {
+  const base = path.resolve(process.cwd(), 'runs');
+  const resolved = path.resolve(filePath);
+  if (resolved !== base && !resolved.startsWith(base + path.sep)) {
+    throw new Error('Path outside runs directory refused');
+  }
+  return resolved;
+}
+
 function readText(filePath) {
   try {
     return fs.readFileSync(filePath, 'utf8');
@@ -34,7 +43,8 @@ function hashEntry({ seq, ts, event, data, prev_hash }) {
   return createHash('sha256').update(payload).digest('hex');
 }
 
-export function appendLedger(ledgerPath, event, data) {
+export function appendLedger(filePath, event, data) {
+  const ledgerPath = assertInsideRunsBase(filePath);
   const { entries, needsNewline } = readLog(ledgerPath);
   const entry = {
     seq: entries.length + 1,
@@ -48,11 +58,13 @@ export function appendLedger(ledgerPath, event, data) {
   return entry;
 }
 
-export function readLedger(ledgerPath) {
+export function readLedger(filePath) {
+  const ledgerPath = assertInsideRunsBase(filePath);
   return readLog(ledgerPath).entries;
 }
 
-export function verifyLedger(ledgerPath) {
+export function verifyLedger(filePath) {
+  const ledgerPath = assertInsideRunsBase(filePath);
   const { lines } = readLines(ledgerPath);
   const entries = lines.length;
   let previous = 'GENESIS';
@@ -78,19 +90,22 @@ export function verifyLedger(ledgerPath) {
   return { ok: true, entries };
 }
 
-export function writeCheckpoint(statePath, state) {
+export function writeCheckpoint(filePath, state) {
+  const statePath = assertInsideRunsBase(filePath);
+  const tmpPath = assertInsideRunsBase(`${statePath}.tmp`);
   fs.mkdirSync(path.dirname(statePath), { recursive: true });
-  const tmpPath = `${statePath}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(state));
   fs.renameSync(tmpPath, statePath);
 }
 
-export function readCheckpoint(statePath) {
+export function readCheckpoint(filePath) {
+  const statePath = assertInsideRunsBase(filePath);
   const text = readText(statePath);
   return text === null ? null : JSON.parse(text);
 }
 
-export function recordExternalAction(actionsPath, key, detail) {
+export function recordExternalAction(filePath, key, detail) {
+  const actionsPath = assertInsideRunsBase(filePath);
   const { entries, needsNewline } = readLog(actionsPath);
   const existing = entries.find((entry) => entry.key === key);
   if (existing) return { recorded: false, duplicate: true, entry: existing };
@@ -100,6 +115,7 @@ export function recordExternalAction(actionsPath, key, detail) {
   return { recorded: true, duplicate: false, entry };
 }
 
-export function hasExternalAction(actionsPath, key) {
+export function hasExternalAction(filePath, key) {
+  const actionsPath = assertInsideRunsBase(filePath);
   return readLog(actionsPath).entries.some((entry) => entry.key === key);
 }

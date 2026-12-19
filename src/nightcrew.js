@@ -1,10 +1,11 @@
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import {
-  appendLedger, readLedger, verifyLedger, writeCheckpoint, readCheckpoint, recordExternalAction,
+  assertInsideRunsBase, appendLedger, readLedger, verifyLedger, writeCheckpoint, readCheckpoint,
+  recordExternalAction,
 } from './ledger.js';
 import { isAllowedRepairPath, evaluateMerge, validateAgentOutput, classifyFinding } from './policy.js';
 
@@ -33,13 +34,19 @@ const { values } = parseArgs({
 function numberOption(name, minimum = 0) {
   const n = Number(values[name]);
   if (!Number.isFinite(n) || n < minimum || (name === 'test-every' && !Number.isInteger(n))) {
-    console.error(`Invalid --${name}: ${values[name]}`);
+    console.error(`Invalid --${name}`);
     process.exit(2);
   }
   return n;
 }
 
-const dir = path.resolve(values['run-dir']);
+let dir;
+try {
+  dir = assertInsideRunsBase(values['run-dir']);
+} catch {
+  console.error('Run directory refused: must be inside runs.');
+  process.exit(2);
+}
 const runId = path.basename(dir);
 const statePath = path.join(dir, 'state.json');
 const ledgerPath = path.join(dir, 'ledger.jsonl');
@@ -57,10 +64,10 @@ function checkpoint(state, status) {
 
 function testsPass() {
   try {
-    execSync('npm test', { cwd: process.cwd(), encoding: 'utf8' });
+    execFileSync(process.execPath, ['--test', 'tests/'], { cwd: process.cwd(), stdio: 'ignore' });
     return true;
-  } catch (error) {
-    console.error(error.stdout || error.message);
+  } catch {
+    console.error('Tests failed.');
     return false;
   }
 }
@@ -98,7 +105,7 @@ async function run() {
   log('run_started_or_resumed', { completedSteps });
   if (state.status === 'completed') {
     log('run_resumed_already_complete');
-    console.log(`run_resumed_already_complete: ${runId}`);
+    console.log('run_resumed_already_complete');
     return 0;
   }
 
@@ -185,8 +192,7 @@ async function run() {
   log('run_completed');
   // Include the report step and terminal ledger entry in the final snapshot.
   morningReport(state);
-  console.log(`Run ${runId} completed: ${completedSteps.length} steps`);
-  console.log(`Report: ${reportPath}`);
+  console.log('Run completed. Report written.');
   return 0;
 }
 
@@ -244,8 +250,7 @@ async function soak() {
   fs.writeFileSync(reportPath, [
     `# NightCrew soak report — ${runId}`, '', summary, '', ledgerSummary(), '',
   ].join('\n'));
-  console.log(summary);
-  console.log(`Report: ${reportPath}`);
+  console.log('Soak completed. Report written.');
   return 0;
 }
 
