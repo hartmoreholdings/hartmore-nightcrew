@@ -273,7 +273,7 @@ function options() {
   const dir = assertInsideRunsBase(values['run-dir'] ?? 'runs');
   if (dir === path.resolve('runs')) throw new Error('Expected --run-dir runs/<name>');
   const { branch, once } = values;
-  if (!branch || /^(main|master|HEAD)$/i.test(branch) || /^-|[:\s]/.test(branch)) {
+  if (!branch || /^(main|master|HEAD)$/i.test(branch) || /(?:^-)|[:\s]/.test(branch)) {
     throw new Error('Expected a non-main repair branch');
   }
   const heartbeatMs = Number(process.env.NIGHTCREW_HEARTBEAT_SECONDS ?? 60) * 1000;
