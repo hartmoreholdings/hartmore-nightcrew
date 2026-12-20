@@ -1,4 +1,7 @@
-// CONTROLLED FIXTURE seeded Dec 19 2026 overnight run, disclosed debt for SonarQube to find, crew repairs genuinely.
-export function sortedPrices(prices){ return [...prices].sort(); }
+export function sortedPrices(prices) {
+  return [...prices].sort((a, b) => a - b);
+}
 
-export function parseQty(text){ return parseInt(text); }
+export function parseQty(text) {
+  return parseInt(text, 10);
+}
