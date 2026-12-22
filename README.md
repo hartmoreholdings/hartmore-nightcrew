@@ -65,8 +65,10 @@ Invalid agent output parks the run and preserves the raw output. Out-of-scope pa
 
 ## Evidence
 
-- Pull requests: [#1](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/1), [#2](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/2), [#3](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/3), [#4](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/4), [#5](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/5)
+- Pull requests: [#1](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/1), [#2](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/2), [#3](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/3), [#4](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/4), [#5](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/5), [#6](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/6), [#7](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/7)
 - [SonarQube Cloud results for `main`](https://sonarcloud.io/summary/overall?id=hartmoreholdings_hartmore-nightcrew&branch=main)
 - [Overnight run evidence, Dec 19, 2026](runs/overnight-2026-12-19/)
 
-The final run lasted 8 hours, from Dec 20 at 9:58 PM to Dec 21 at 5:58 AM EST, with 480 heartbeats and 11 autonomous Sonar cycles. The morning report will be available in [`runs/`](runs/) once merged.
+The [final run](runs/final-2026-12-20/) lasted 8 hours, from Dec 20 at 9:58 PM to Dec 21 at 5:58 AM EST. It recorded 480 heartbeats and completed 11 autonomous Sonar cycles with zero findings. Neither Omega nor Tirion was invoked overnight.
+
+See the [ledger](runs/final-2026-12-20/ledger.jsonl) and [morning report](runs/final-2026-12-20/MORNING_REPORT.md), or watch the [89-second real-screen demo](demo/nightcrew-demo.mp4).
