@@ -3,5 +3,5 @@ export function sortedPrices(prices) {
 }
 
 export function parseQty(text) {
-  return parseInt(text, 10);
+  return Number.parseInt(text, 10);
 }
