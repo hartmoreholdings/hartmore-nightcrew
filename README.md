@@ -62,3 +62,11 @@ State is checkpointed in the run directory: `state.json` tracks progress, `ledge
 For a live drill, add `--step-delay-ms 5000` to the `run` command, kill it mid-run, then rerun the same command. Completed steps are skipped. External actions are reconciled by idempotency key and never repeated, even if the process stopped between the action and its checkpoint. An interrupted soak resumes its heartbeat count in the same directory.
 
 Invalid agent output parks the run and preserves the raw output. Out-of-scope paths are refused before any external action. Unsafe merges are refused and the decision is recorded in the morning report.
+
+## Evidence
+
+- Pull requests: [#1](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/1), [#2](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/2), [#3](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/3), [#4](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/4), [#5](https://github.com/hartmoreholdings/hartmore-nightcrew/pull/5)
+- [SonarQube Cloud results for `main`](https://sonarcloud.io/summary/overall?id=hartmoreholdings_hartmore-nightcrew&branch=main)
+- [Overnight run evidence, Dec 19, 2026](runs/overnight-2026-12-19/)
+
+The final run lasted 8 hours, from Dec 20 at 9:58 PM to Dec 21 at 5:58 AM EST, with 480 heartbeats and 11 autonomous Sonar cycles. The morning report will be available in [`runs/`](runs/) once merged.

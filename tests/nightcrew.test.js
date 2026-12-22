@@ -64,6 +64,28 @@ test('run checkpoints every step, records one PR action and reports the verified
   assert.ok(d.report().includes(`ok=true, entries=${entries}`));
 });
 
+test('run verifies only the explicit .test.js files in tests', (t) => {
+  const { dir } = drill(t);
+  const tests = path.join(dir, 'tests');
+  fs.mkdirSync(tests);
+  for (const name of ['second', 'first']) {
+    fs.writeFileSync(path.join(tests, `${name}.test.js`),
+      `import fs from 'node:fs'; fs.writeFileSync('${name}.ran', '');`);
+  }
+  fs.writeFileSync(path.join(tests, 'test-ignored.js'), 'throw new Error("unexpected test");');
+
+  // Run the fixture suite, not the parent test runner's suite.
+  const env = { ...baseEnv };
+  delete env.NODE_TEST_CONTEXT;
+  const result = spawnSync(process.execPath, [path.join(root, 'src/nightcrew.js'), 'run'], {
+    cwd: dir, env, encoding: 'utf8', timeout: 15000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.ok(fs.existsSync(path.join(dir, 'first.ran')));
+  assert.ok(fs.existsSync(path.join(dir, 'second.ran')));
+});
+
 test('rerunning a completed run skips all work', (t) => {
   const d = drill(t);
   d.run();

@@ -64,7 +64,12 @@ function checkpoint(state, status) {
 
 function testsPass() {
   try {
-    execFileSync(process.execPath, ['--test', 'tests/'], { cwd: process.cwd(), stdio: 'ignore' });
+    const files = fs.readdirSync('tests', { withFileTypes: true })
+      .filter(entry => entry.isFile() && entry.name.endsWith('.test.js'))
+      .map(entry => path.join('tests', entry.name))
+      .sort();
+    if (!files.length) throw new Error('No test files found.');
+    execFileSync(process.execPath, ['--test', ...files], { cwd: process.cwd(), stdio: 'ignore' });
     return true;
   } catch {
     console.error('Tests failed.');
