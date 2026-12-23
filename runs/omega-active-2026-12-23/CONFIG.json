@@ -1,0 +1,1 @@
+{"run":"omega-active-2026-12-23","minutes":390,"cycleMinutes":30,"heartbeatSeconds":60,"branch":"nightcrew/omega-active-2026-12-23","omegaEveryCycle":true,"omegaRoles":["Scout","Repair & Review"],"omegaModel":"ollama:qwen3:8b","tirionOnlyIfFinding":true,"prOnly":true,"seeding":false,"mainChanges":false}
